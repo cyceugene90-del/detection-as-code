@@ -9,6 +9,7 @@ references:
   - https://attack.mitre.org/techniques/T1027/
 author: Eugene Chiang
 date: 2026-12-06
+modified: 2026-12-06
 tags:
   - attack.execution
   - attack.t1059.001
@@ -26,12 +27,9 @@ detection:
         - 'PowerShell.EXE'
         - 'pwsh.dll'
   selection_flag:
-    CommandLine|contains:
-      - ' -enc '
-      - ' -encodedcommand '
-      - ' -ec '
-      - ' /enc '
-      - ' /encodedcommand '
+    # Any abbreviation PowerShell accepts for -EncodedCommand (-e, -ec, -en, -enc ... -encodedcommand),
+    # introduced by -, / or a Unicode dash, followed by whitespace or a colon.
+    CommandLine|re: '(?i)\s[-/–—―]e(c|n(c(o(d(e(d(c(o(m(m(a(n(d)?)?)?)?)?)?)?)?)?)?)?)?)?[\s:]'
   condition: all of selection_*
 falsepositives:
   - Some management and deployment tools (SCCM, Intune scripts) use encoded commands. Baseline them by parent process.

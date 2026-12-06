@@ -10,6 +10,7 @@ references:
   - https://lolbas-project.github.io/lolbas/Binaries/Certutil/
 author: Eugene Chiang
 date: 2026-12-06
+modified: 2026-12-06
 tags:
   - attack.command-and-control
   - attack.t1105
@@ -23,11 +24,9 @@ detection:
     - Image|endswith: '\certutil.exe'
     - OriginalFileName: 'CertUtil.exe'
   selection_flag:
-    CommandLine|contains:
+    CommandLine|windash|contains:   # matches -, / and Unicode dash variants
       - '-urlcache'
-      - '/urlcache'
       - '-verifyctl'
-      - '/verifyctl'
   selection_url:
     CommandLine|contains:
       - 'http://'

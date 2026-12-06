@@ -9,6 +9,7 @@ references:
   - https://attack.mitre.org/techniques/T1136/001/
 author: Eugene Chiang
 date: 2026-12-06
+modified: 2026-12-06
 tags:
   - attack.persistence
   - attack.privilege-escalation
@@ -17,15 +18,22 @@ logsource:
   category: process_creation
   product: windows
 detection:
-  selection:
+  selection_image:
     Image|endswith:
       - '\net.exe'
       - '\net1.exe'
+  selection_action:
     CommandLine|contains|all:
       - 'localgroup'
-      - 'administrators'
       - '/add'
-  condition: selection
+  selection_group:
+    # English and localised names of the Administrators group (Administradores,
+    # Administrateurs, Administratoren, Administratorer, Amministratori, Администраторы ...)
+    CommandLine|contains:
+      - 'administra'
+      - 'amministratori'
+      - 'администратор'
+  condition: all of selection_*
 falsepositives:
   - Helpdesk or provisioning scripts. Check who ran it and whether a ticket exists.
 level: medium

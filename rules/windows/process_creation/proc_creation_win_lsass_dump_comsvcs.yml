@@ -9,6 +9,7 @@ references:
   - https://lolbas-project.github.io/lolbas/Libraries/comsvcs/
 author: Eugene Chiang
 date: 2026-12-06
+modified: 2026-12-06
 tags:
   - attack.credential-access
   - attack.t1003.001
@@ -24,10 +25,11 @@ detection:
   selection_dll:
     CommandLine|contains: 'comsvcs'
   selection_export:
-    CommandLine|contains:
-      - 'minidump'
-      - '#24'
-      - '#+24'
+    - CommandLine|contains: 'minidump'
+    # Export called by ordinal 24, including padded/caret-obfuscated forms like #+0000^24
+    - CommandLine|re: '#\s*[+]?[0^]*2\^?4(\D|$)'
+    # 32-bit wraparound of the same ordinal
+    - CommandLine|contains: '#-4294967272'
   condition: all of selection_*
 falsepositives:
   - Very unlikely in normal operations.

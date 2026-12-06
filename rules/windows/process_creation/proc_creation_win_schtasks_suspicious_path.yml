@@ -8,6 +8,7 @@ references:
   - https://attack.mitre.org/techniques/T1053/005/
 author: Eugene Chiang
 date: 2026-12-06
+modified: 2026-12-06
 tags:
   - attack.persistence
   - attack.execution
@@ -18,13 +19,20 @@ logsource:
 detection:
   selection_create:
     Image|endswith: '\schtasks.exe'
-    CommandLine|contains: '/create'
+    CommandLine|windash|contains: '-create'
   selection_path:
     CommandLine|contains:
       - '\AppData\Local\Temp'
+      - '\AppData\Roaming'
       - '\Users\Public'
       - 'C:\ProgramData'
       - '\Downloads'
+      - '%TEMP%'
+      - '%TMP%'
+      - '%APPDATA%'
+      - '%LOCALAPPDATA%'
+      - '%PUBLIC%'
+      - '%PROGRAMDATA%'
   condition: all of selection_*
 falsepositives:
   - Some software updaters install tasks under ProgramData. Allow-list known vendors.
