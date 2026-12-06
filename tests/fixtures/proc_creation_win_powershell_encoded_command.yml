@@ -1,14 +1,28 @@
 match:
-  - Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
-    CommandLine: 'powershell.exe -NoP -W Hidden -Enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAKQA='
-    ParentImage: 'C:\Windows\System32\cmd.exe'
-  - Image: 'C:\Program Files\PowerShell\7\pwsh.exe'
-    CommandLine: 'pwsh.exe -EncodedCommand dwBoAG8AYQBtAGkA'
-  - Image: 'C:\Users\Public\renamed.exe'
-    OriginalFileName: 'PowerShell.EXE'
-    CommandLine: 'renamed.exe -ec ZQBjAGgAbwAgAGgAaQA='
+- Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+  CommandLine: powershell.exe -NoP -W Hidden -Enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAKQA=
+  ParentImage: C:\Windows\System32\cmd.exe
+- Image: C:\Program Files\PowerShell\7\pwsh.exe
+  CommandLine: pwsh.exe -EncodedCommand dwBoAG8AYQBtAGkA
+- Image: C:\Users\Public\renamed.exe
+  OriginalFileName: PowerShell.EXE
+  CommandLine: renamed.exe -ec ZQBjAGgAbwAgAGgAaQA=
+- Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+  CommandLine: powershell -e SQBFAFgA
+- Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+  CommandLine: powershell -enco SQBFAFgA
+- Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+  CommandLine: "powershell\t-EncodedCommand\tSQBFAFgA"
+- Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+  CommandLine: powershell –enc SQBFAFgA
+- Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+  CommandLine: powershell -nop -EncodedCommand:SQBFAFgA
 nomatch:
-  - Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
-    CommandLine: 'powershell.exe -File C:\Scripts\backup.ps1'
-  - Image: 'C:\Windows\System32\cmd.exe'
-    CommandLine: 'cmd.exe /c echo -enc test'
+- Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+  CommandLine: powershell.exe -File C:\Scripts\backup.ps1
+- Image: C:\Windows\System32\cmd.exe
+  CommandLine: cmd.exe /c echo -enc test
+- Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+  CommandLine: powershell -ExecutionPolicy Bypass -File C:\Scripts\inventory.ps1
+- Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+  CommandLine: powershell -ep bypass -NoExit -Command Get-Service

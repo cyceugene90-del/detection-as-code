@@ -1,10 +1,18 @@
 match:
-  - Image: 'C:\Windows\System32\vssadmin.exe'
-    CommandLine: 'vssadmin.exe Delete Shadows /All /Quiet'
-  - Image: 'C:\Windows\System32\wbem\WMIC.exe'
-    CommandLine: 'wmic shadowcopy delete /nointeractive'
+- Image: C:\Windows\System32\vssadmin.exe
+  CommandLine: vssadmin.exe Delete Shadows /All /Quiet
+- Image: C:\Windows\System32\wbem\WMIC.exe
+  CommandLine: wmic shadowcopy delete /nointeractive
+- Image: C:\Windows\System32\vssadmin.exe
+  CommandLine: 'vssadmin resize shadowstorage /for=C: /on=C: /maxsize=401MB'
+- Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+  CommandLine: powershell Get-WmiObject Win32_Shadowcopy | ForEach-Object {$_.Delete()}
 nomatch:
-  - Image: 'C:\Windows\System32\vssadmin.exe'
-    CommandLine: 'vssadmin list shadows'
-  - Image: 'C:\Windows\System32\wbem\WMIC.exe'
-    CommandLine: 'wmic shadowcopy list brief'
+- Image: C:\Windows\System32\vssadmin.exe
+  CommandLine: vssadmin list shadows
+- Image: C:\Windows\System32\wbem\WMIC.exe
+  CommandLine: wmic shadowcopy list brief
+- Image: C:\Windows\System32\vssadmin.exe
+  CommandLine: vssadmin list shadowstorage
+- Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+  CommandLine: powershell Get-CimInstance Win32_ShadowCopy | Select-Object ID

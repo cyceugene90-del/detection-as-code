@@ -1,8 +1,14 @@
 match:
-  - Image: 'C:\Windows\System32\rundll32.exe'
-    CommandLine: 'rundll32.exe C:\Windows\System32\comsvcs.dll, MiniDump 624 C:\Temp\lsass.dmp full'
-  - Image: 'C:\Windows\System32\rundll32.exe'
-    CommandLine: 'rundll32.exe comsvcs.dll #24 624 C:\Temp\out.bin full'
+- Image: C:\Windows\System32\rundll32.exe
+  CommandLine: rundll32.exe C:\Windows\System32\comsvcs.dll, MiniDump 624 C:\Temp\lsass.dmp full
+- Image: C:\Windows\System32\rundll32.exe
+  CommandLine: 'rundll32.exe comsvcs.dll #24 624 C:\Temp\out.bin full'
+- Image: C:\Windows\System32\rundll32.exe
+  CommandLine: 'rundll32 C:\windows\system32\comsvcs.dll, #+0000^24 624 C:\t\l.dmp full'
+- Image: C:\Windows\System32\rundll32.exe
+  CommandLine: 'rundll32 comsvcs.dll #-4294967272 624 C:\t\l.dmp full'
 nomatch:
-  - Image: 'C:\Windows\System32\rundll32.exe'
-    CommandLine: 'rundll32.exe shell32.dll,Control_RunDLL desk.cpl'
+- Image: C:\Windows\System32\rundll32.exe
+  CommandLine: rundll32.exe shell32.dll,Control_RunDLL desk.cpl
+- Image: C:\Windows\System32\rundll32.exe
+  CommandLine: rundll32.exe C:\Windows\System32\shell32.dll,#24

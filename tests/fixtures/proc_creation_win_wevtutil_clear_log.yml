@@ -1,8 +1,16 @@
 match:
-  - Image: 'C:\Windows\System32\wevtutil.exe'
-    CommandLine: 'wevtutil.exe cl Security'
-  - Image: 'C:\Windows\System32\wevtutil.exe'
-    CommandLine: 'wevtutil clear-log System'
+- Image: C:\Windows\System32\wevtutil.exe
+  CommandLine: wevtutil.exe cl Security
+- Image: C:\Windows\System32\wevtutil.exe
+  CommandLine: wevtutil clear-log System
+- Image: C:\Windows\System32\wevtutil.exe
+  CommandLine: wevtutil.exe cl "Windows PowerShell"
+- Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+  CommandLine: powershell Clear-EventLog -LogName Security
 nomatch:
-  - Image: 'C:\Windows\System32\wevtutil.exe'
-    CommandLine: 'wevtutil qe Security /c:5 /f:text'
+- Image: C:\Windows\System32\wevtutil.exe
+  CommandLine: wevtutil qe Security /c:5 /f:text
+- Image: C:\Windows\System32\wevtutil.exe
+  CommandLine: wevtutil gl Security
+- Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+  CommandLine: powershell Get-EventLog -LogName Security -Newest 5
