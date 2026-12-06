@@ -2,7 +2,7 @@
 
 It covers the subset of the Sigma specification that this repo uses:
 
-* field modifiers: contains, startswith, endswith, all, re, cased, exists
+* field modifiers: contains, startswith, endswith, all, re, cased, exists, windash
 * Sigma wildcards (* and ?) and backslash escaping in plain values
 * lists of values (OR, or AND with |all) and lists of maps (OR)
 * conditions with and / or / not, parentheses, "1 of x*", "all of x*",
@@ -22,13 +22,23 @@ import re
 from pathlib import Path
 from typing import Any
 
+import regex
 import yaml
 
-SUPPORTED_MODIFIERS = {"contains", "startswith", "endswith", "all", "re", "cased", "exists"}
+# Rules may come from an LLM, so a |re pattern is untrusted input. The `regex` engine is
+# far less prone to catastrophic backtracking than `re`, and the timeout bounds it anyway.
+REGEX_TIMEOUT_S = 0.5
+
+SUPPORTED_MODIFIERS = {"contains", "startswith", "endswith", "all", "re", "cased", "exists", "windash"}
+WINDASH_CHARS = ["-", "/", "\u2013", "\u2014", "\u2015"]
 
 
 class SigmaEvalError(ValueError):
     """Raised when a rule uses a feature this evaluator does not support."""
+
+
+class MalformedRuleError(ValueError):
+    """Raised when a rule's detection section is structurally broken."""
 
 
 # --------------------------------------------------------------------------- values
@@ -62,6 +72,8 @@ def _sigma_value_to_regex(value: str, mode: str) -> str:
 
 
 def _match_value(field_value: Any, expected: Any, modifiers: list[str]) -> bool:
+    if isinstance(expected, (dict, list)):
+        raise MalformedRuleError("field values must be scalars (string, number, bool or null)")
     if "exists" in modifiers:
         return (field_value is not None) == bool(expected)
     if expected is None:
@@ -76,7 +88,12 @@ def _match_value(field_value: Any, expected: Any, modifiers: list[str]) -> bool:
 
     if "re" in modifiers:
         # Sigma regexes are case-sensitive unless the rule says otherwise.
-        return re.search(str(expected), actual, re.DOTALL) is not None
+        try:
+            return regex.search(str(expected), actual, regex.DOTALL | regex.V0, timeout=REGEX_TIMEOUT_S) is not None
+        except TimeoutError as exc:
+            raise MalformedRuleError(f"regex took longer than {REGEX_TIMEOUT_S}s (catastrophic backtracking)") from exc
+        except regex.error as exc:
+            raise MalformedRuleError(f"invalid regex: {exc}") from exc
 
     mode = "exact"
     for m in ("contains", "startswith", "endswith"):
@@ -89,6 +106,8 @@ def _match_value(field_value: Any, expected: Any, modifiers: list[str]) -> bool:
 
 
 def _match_field(event: dict, key: str, expected: Any) -> bool:
+    if not isinstance(key, str):
+        raise MalformedRuleError(f"field name {key!r} is not a string")
     name, *modifiers = key.split("|")
     unknown = set(modifiers) - SUPPORTED_MODIFIERS
     if unknown:
@@ -96,7 +115,15 @@ def _match_field(event: dict, key: str, expected: Any) -> bool:
 
     field_value = event.get(name)
     values = expected if isinstance(expected, list) else [expected]
-    results = (_match_value(field_value, v, modifiers) for v in values)
+    if "windash" in modifiers:
+        # each value matches if any of its dash variants (-, /, en dash, ...) matches
+        def one(v):
+            if not isinstance(v, str) or "-" not in v:
+                return _match_value(field_value, v, modifiers)
+            return any(_match_value(field_value, v.replace("-", d), modifiers) for d in WINDASH_CHARS)
+        results = (one(v) for v in values)
+    else:
+        results = (_match_value(field_value, v, modifiers) for v in values)
     return all(results) if "all" in modifiers else any(results)
 
 
@@ -214,11 +241,12 @@ def load_rule(path: str | Path) -> dict:
 
 def matches(rule: dict, event: dict) -> bool:
     """Return True if the event triggers the rule."""
+    if not isinstance(rule.get("detection"), dict):
+        raise MalformedRuleError("detection must be a mapping")
     detection = dict(rule["detection"])
-    condition = detection.pop("condition")
-    if isinstance(condition, list):
-        conditions = condition
-    else:
-        conditions = [condition]
+    condition = detection.pop("condition", None)
+    conditions = condition if isinstance(condition, list) else [condition]
+    if not conditions or not all(isinstance(c, str) and c.strip() for c in conditions):
+        raise MalformedRuleError("condition must be a non-empty string")
     results = {name: _match_search(event, search) for name, search in detection.items()}
     return any(_ConditionParser(_tokenize(c), results).parse() for c in conditions)
