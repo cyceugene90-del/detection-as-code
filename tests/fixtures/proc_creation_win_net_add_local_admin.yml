@@ -1,0 +1,10 @@
+match:
+  - Image: 'C:\Windows\System32\net.exe'
+    CommandLine: 'net localgroup administrators backdoor /add'
+  - Image: 'C:\Windows\System32\net1.exe'
+    CommandLine: 'C:\Windows\system32\net1 localgroup Administrators svc_update /ADD'
+nomatch:
+  - Image: 'C:\Windows\System32\net.exe'
+    CommandLine: 'net localgroup administrators'
+  - Image: 'C:\Windows\System32\net.exe'
+    CommandLine: 'net localgroup "Remote Desktop Users" jdoe /add'

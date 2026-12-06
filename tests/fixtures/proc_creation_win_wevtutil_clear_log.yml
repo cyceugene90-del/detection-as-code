@@ -1,0 +1,8 @@
+match:
+  - Image: 'C:\Windows\System32\wevtutil.exe'
+    CommandLine: 'wevtutil.exe cl Security'
+  - Image: 'C:\Windows\System32\wevtutil.exe'
+    CommandLine: 'wevtutil clear-log System'
+nomatch:
+  - Image: 'C:\Windows\System32\wevtutil.exe'
+    CommandLine: 'wevtutil qe Security /c:5 /f:text'

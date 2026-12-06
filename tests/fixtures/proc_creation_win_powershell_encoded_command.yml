@@ -1,0 +1,14 @@
+match:
+  - Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+    CommandLine: 'powershell.exe -NoP -W Hidden -Enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAKQA='
+    ParentImage: 'C:\Windows\System32\cmd.exe'
+  - Image: 'C:\Program Files\PowerShell\7\pwsh.exe'
+    CommandLine: 'pwsh.exe -EncodedCommand dwBoAG8AYQBtAGkA'
+  - Image: 'C:\Users\Public\renamed.exe'
+    OriginalFileName: 'PowerShell.EXE'
+    CommandLine: 'renamed.exe -ec ZQBjAGgAbwAgAGgAaQA='
+nomatch:
+  - Image: 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
+    CommandLine: 'powershell.exe -File C:\Scripts\backup.ps1'
+  - Image: 'C:\Windows\System32\cmd.exe'
+    CommandLine: 'cmd.exe /c echo -enc test'
