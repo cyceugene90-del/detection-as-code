@@ -1,0 +1,104 @@
+{
+  "name": "detection-as-code coverage",
+  "domain": "enterprise-attack",
+  "description": "Techniques covered by the Sigma rules in this repository.",
+  "versions": {
+    "layer": "4.5",
+    "navigator": "5.1.0"
+  },
+  "techniques": [
+    {
+      "techniqueID": "T1003.001",
+      "score": 4,
+      "comment": "LSASS Memory Dump Through comsvcs.dll",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1027",
+      "score": 2,
+      "comment": "PowerShell Launched With an Encoded Command",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1053.005",
+      "score": 2,
+      "comment": "Scheduled Task Created to Run From a User-Writable Folder",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1059.001",
+      "score": 2,
+      "comment": "PowerShell Launched With an Encoded Command",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1059.004",
+      "score": 3,
+      "comment": "Download Piped Straight Into a Shell; Reverse Shell Through /dev/tcp",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1070.001",
+      "score": 3,
+      "comment": "Windows Event Log Cleared With wevtutil",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1095",
+      "score": 3,
+      "comment": "Reverse Shell Through /dev/tcp",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1098",
+      "score": 2,
+      "comment": "User Added to Local Administrators With net.exe",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1105",
+      "score": 3,
+      "comment": "Download Piped Straight Into a Shell; Certutil Used to Download a File",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1204.002",
+      "score": 3,
+      "comment": "Office Application Spawns a Shell or Script Host",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1218",
+      "score": 3,
+      "comment": "Certutil Used to Download a File",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1218.011",
+      "score": 4,
+      "comment": "LSASS Memory Dump Through comsvcs.dll",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1490",
+      "score": 3,
+      "comment": "Volume Shadow Copies Deleted",
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1566.001",
+      "score": 3,
+      "comment": "Office Application Spawns a Shell or Script Host",
+      "enabled": true
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#d9f0d3",
+      "#1b7837"
+    ],
+    "minValue": 1,
+    "maxValue": 4
+  },
+  "legendItems": []
+}
