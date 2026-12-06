@@ -34,13 +34,13 @@
     {
       "techniqueID": "T1059.004",
       "score": 3,
-      "comment": "Download Piped Straight Into a Shell; Reverse Shell Through /dev/tcp",
+      "comment": "Download Executed Straight Into a Shell or Interpreter; Reverse Shell Through /dev/tcp",
       "enabled": true
     },
     {
       "techniqueID": "T1070.001",
       "score": 3,
-      "comment": "Windows Event Log Cleared With wevtutil",
+      "comment": "Windows Event Log Cleared From the Command Line",
       "enabled": true
     },
     {
@@ -58,13 +58,13 @@
     {
       "techniqueID": "T1105",
       "score": 3,
-      "comment": "Download Piped Straight Into a Shell; Certutil Used to Download a File",
+      "comment": "Download Executed Straight Into a Shell or Interpreter; Certutil Used to Download a File",
       "enabled": true
     },
     {
       "techniqueID": "T1204.002",
       "score": 3,
-      "comment": "Office Application Spawns a Shell or Script Host",
+      "comment": "Office Application Spawns a Shell, Script Host or LOLBin",
       "enabled": true
     },
     {
@@ -82,13 +82,13 @@
     {
       "techniqueID": "T1490",
       "score": 3,
-      "comment": "Volume Shadow Copies Deleted",
+      "comment": "Volume Shadow Copies Deleted or Shrunk",
       "enabled": true
     },
     {
       "techniqueID": "T1566.001",
       "score": 3,
-      "comment": "Office Application Spawns a Shell or Script Host",
+      "comment": "Office Application Spawns a Shell, Script Host or LOLBin",
       "enabled": true
     }
   ],
