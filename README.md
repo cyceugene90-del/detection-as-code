@@ -2,6 +2,7 @@
 
 ![detection-ci](https://github.com/cyceugene90-del/detection-as-code/actions/workflows/ci.yml/badge.svg)
 ![rules](https://img.shields.io/badge/sigma_rules-10-blue)
+![security](https://github.com/cyceugene90-del/detection-as-code/actions/workflows/security.yml/badge.svg)
 ![ATT&CK techniques](https://img.shields.io/badge/ATT%26CK_techniques-14-red)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
@@ -27,11 +28,16 @@ On every push and pull request, [GitHub Actions](.github/workflows/ci.yml):
 
 1. **Validates** each rule: required fields, a unique UUID, a valid level and status,
    ATT&CK tactic and technique tags, and a matching test file.
-2. **Tests** each rule: it must fire on every event under `match` and stay silent on
-   every benign look-alike under `nomatch`. pySigma must also parse it cleanly.
+2. **Tests** each rule: it must fire on every event under `match` (including known
+   evasion variants) and stay silent on every benign look-alike under `nomatch`.
+   pySigma must also parse it cleanly.
 3. **Checks** that the ATT&CK coverage report is up to date.
 4. **Converts** every rule to Splunk SPL plus a ready-to-import `savedsearches.conf`,
    published as a build artifact.
+
+A separate [security workflow](.github/workflows/security.yml) runs Bandit, pip-audit, Semgrep
+(code, workflow and secret rules) and actionlint on every change and weekly. All workflow
+actions are pinned to commit SHAs, and Dependabot keeps them and the Python dependencies current.
 
 ## Detections
 
@@ -40,13 +46,42 @@ On every push and pull request, [GitHub Actions](.github/workflows/ci.yml):
 | [PowerShell launched with an encoded command](rules/windows/process_creation/proc_creation_win_powershell_encoded_command.yml) | T1059.001, T1027 | medium |
 | [Certutil used to download a file](rules/windows/process_creation/proc_creation_win_certutil_download.yml) | T1105, T1218 | high |
 | [LSASS memory dump through comsvcs.dll](rules/windows/process_creation/proc_creation_win_lsass_dump_comsvcs.yml) | T1003.001, T1218.011 | critical |
-| [Volume Shadow Copies deleted](rules/windows/process_creation/proc_creation_win_shadow_copy_deletion.yml) | T1490 | high |
-| [Windows event log cleared with wevtutil](rules/windows/process_creation/proc_creation_win_wevtutil_clear_log.yml) | T1070.001 | high |
+| [Volume Shadow Copies deleted or shrunk](rules/windows/process_creation/proc_creation_win_shadow_copy_deletion.yml) | T1490 | high |
+| [Windows event log cleared from the command line](rules/windows/process_creation/proc_creation_win_wevtutil_clear_log.yml) | T1070.001 | high |
 | [User added to local Administrators](rules/windows/process_creation/proc_creation_win_net_add_local_admin.yml) | T1098 | medium |
-| [Office application spawns a shell](rules/windows/process_creation/proc_creation_win_office_spawns_shell.yml) | T1566.001, T1204.002 | high |
+| [Office application spawns a shell, script host or LOLBin](rules/windows/process_creation/proc_creation_win_office_spawns_shell.yml) | T1566.001, T1204.002 | high |
 | [Scheduled task runs from a user-writable folder](rules/windows/process_creation/proc_creation_win_schtasks_suspicious_path.yml) | T1053.005 | medium |
 | [Reverse shell through /dev/tcp](rules/linux/process_creation/proc_creation_lnx_reverse_shell_dev_tcp.yml) | T1059.004, T1095 | high |
-| [Download piped straight into a shell](rules/linux/process_creation/proc_creation_lnx_download_piped_to_shell.yml) | T1105, T1059.004 | medium |
+| [Download executed straight into a shell or interpreter](rules/linux/process_creation/proc_creation_lnx_download_piped_to_shell.yml) | T1105, T1059.004 | medium |
+
+### Evasion testing
+
+Each rule is also tested against the ways attackers commonly dodge naive detections.
+A stress test on 2026-12-06 found **22 of 26** common variants slipped past the first
+version of these rules. All 26 are now caught and kept as regression tests:
+
+| Evasion | Example | Fix |
+|---|---|---|
+| Abbreviated flags | `powershell -e`, `-enco`, `-EncodedCommand:` | regex over every accepted abbreviation |
+| Dash substitution | `certutil –urlcache` (en dash), `schtasks -create` | Sigma `windash` modifier |
+| Obfuscated ordinals | `comsvcs.dll #+0000^24`, `#-4294967272` | ordinal regex + wraparound value |
+| Alternative tooling | PowerShell `Win32_ShadowCopy` delete, `Clear-EventLog`, `vssadmin resize shadowstorage` | extra selections |
+| Environment variables | `schtasks /tr %TEMP%\x.exe` | `%TEMP%`, `%APPDATA%`, ... paths |
+| Localisation | `net localgroup Administradores` | localised group-name stems |
+| Newer phishing parents and LOLBin children | OneNote → cmd, Word → rundll32 | extended parent/child lists |
+| Shell tricks | `bash <(curl …)`, `sh -c "$(wget …)"`, `curl … \| python3` | process/command substitution and interpreters |
+
+Every broadened rule also gained new benign look-alikes (e.g. `powershell -ep bypass -File`,
+`net localgroup administrators x /delete`, `x=$(curl …/health)`) so the fixes don't buy recall
+with false positives.
+
+### Known gaps (not yet covered)
+
+- Renamed binaries for tools without an `OriginalFileName` check (e.g. a copied `comsvcs.dll`).
+- Commands assembled at runtime (string concatenation, `Invoke-Expression` on variables, Base64
+  inside Base64): process-creation logs only show the outer command.
+- Shadow copy deletion through the VSS COM API or direct driver calls, and log clearing via the
+  Event Log API: these need API or ETW telemetry, not command lines.
 
 Full mapping: [docs/coverage.md](docs/coverage.md). To see it as a heat map, load
 [docs/attack-navigator-layer.json](docs/attack-navigator-layer.json) into
