@@ -1,19 +1,14 @@
 # detection-as-code
 
 ![detection-ci](https://github.com/cyceugene90-del/detection-as-code/actions/workflows/ci.yml/badge.svg)
-![rules](https://img.shields.io/badge/sigma_rules-10-blue)
 ![security](https://github.com/cyceugene90-del/detection-as-code/actions/workflows/security.yml/badge.svg)
+![rules](https://img.shields.io/badge/sigma_rules-10-blue)
 ![ATT&CK techniques](https://img.shields.io/badge/ATT%26CK_techniques-14-red)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-A library of **Sigma detection rules** managed like software. Every rule is
-version-controlled, mapped to **MITRE ATT&CK**, tested against sample malicious and
-benign events, and converted to **Splunk SPL** automatically by a CI pipeline.
+This is a small library of Sigma detection rules that I manage the same way I would manage software. Every rule is under version control, mapped to MITRE ATT&CK, tested against sample attack and benign events, and converted into Splunk queries automatically by a CI pipeline.
 
-> Detections that aren't tested drift, break silently, and drown analysts in false
-> positives. This repo treats them like code: reviewed, tested, and shipped through a pipeline.
-
----
+The reason for doing it this way is simple. In my experience, detections that are not tested tend to drift, break without anyone noticing, and bury analysts in false positives. Treating them like code means every change is reviewed, tested and shipped through the same pipeline.
 
 ## How it works
 
@@ -24,22 +19,16 @@ benign events, and converted to **Splunk SPL** automatically by a CI pipeline.
                  └──────────────── fails the build if anything breaks ◄───────────┘
 ```
 
-On every push and pull request, [GitHub Actions](.github/workflows/ci.yml):
+Every push and pull request runs the [CI pipeline](.github/workflows/ci.yml), which does four things.
 
-1. **Validates** each rule: required fields, a unique UUID, a valid level and status,
-   ATT&CK tactic and technique tags, and a matching test file.
-2. **Tests** each rule: it must fire on every event under `match` (including known
-   evasion variants) and stay silent on every benign look-alike under `nomatch`.
-   pySigma must also parse it cleanly.
-3. **Checks** that the ATT&CK coverage report is up to date.
-4. **Converts** every rule to Splunk SPL plus a ready-to-import `savedsearches.conf`,
-   published as a build artifact.
+1. It validates each rule. A rule must have the required fields, a unique UUID, a valid level and status, ATT&CK tactic and technique tags, and a matching test file.
+2. It tests each rule. The rule must fire on every event listed under `match`, including known evasion variants, and stay silent on every benign look-alike listed under `nomatch`. pySigma must also be able to parse it cleanly.
+3. It checks that the ATT&CK coverage report is up to date.
+4. It converts every rule into Splunk SPL, along with a `savedsearches.conf` file that can be imported directly, and publishes them as a build artifact.
 
-A separate [security workflow](.github/workflows/security.yml) runs Bandit, pip-audit, Semgrep
-(code, workflow and secret rules) and actionlint on every change and weekly. All workflow
-actions are pinned to commit SHAs, and Dependabot keeps them and the Python dependencies current.
+There is also a separate [security workflow](.github/workflows/security.yml) that runs Bandit, pip-audit, Semgrep (with code, workflow and secret rules) and actionlint on every change and once a week. All workflow actions are pinned to commit SHAs, and Dependabot keeps them and the Python dependencies up to date.
 
-## Detections
+## The rules
 
 | Rule | ATT&CK | Level |
 |---|---|---|
@@ -54,39 +43,30 @@ actions are pinned to commit SHAs, and Dependabot keeps them and the Python depe
 | [Reverse shell through /dev/tcp](rules/linux/process_creation/proc_creation_lnx_reverse_shell_dev_tcp.yml) | T1059.004, T1095 | high |
 | [Download executed straight into a shell or interpreter](rules/linux/process_creation/proc_creation_lnx_download_piped_to_shell.yml) | T1105, T1059.004 | medium |
 
-### Evasion testing
+The full mapping is in [docs/coverage.md](docs/coverage.md). To see it as a heat map, load [docs/attack-navigator-layer.json](docs/attack-navigator-layer.json) into [MITRE ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/) using *Open Existing Layer* and then *Upload from local*.
 
-Each rule is also tested against the ways attackers commonly dodge naive detections.
-A stress test on 2026-12-06 found **22 of 26** common variants slipped past the first
-version of these rules. All 26 are now caught and kept as regression tests:
+## Evasion testing
+
+Catching the textbook version of an attack is the easy part, so I also test each rule against the common ways attackers get around simple detections. When I stress-tested the first version of these rules on 6 December 2026, 22 of 26 common variants got through. All 26 are now caught, and they are kept as regression tests so they stay caught.
 
 | Evasion | Example | Fix |
 |---|---|---|
-| Abbreviated flags | `powershell -e`, `-enco`, `-EncodedCommand:` | regex over every accepted abbreviation |
-| Dash substitution | `certutil –urlcache` (en dash), `schtasks -create` | Sigma `windash` modifier |
-| Obfuscated ordinals | `comsvcs.dll #+0000^24`, `#-4294967272` | ordinal regex + wraparound value |
-| Alternative tooling | PowerShell `Win32_ShadowCopy` delete, `Clear-EventLog`, `vssadmin resize shadowstorage` | extra selections |
-| Environment variables | `schtasks /tr %TEMP%\x.exe` | `%TEMP%`, `%APPDATA%`, ... paths |
-| Localisation | `net localgroup Administradores` | localised group-name stems |
-| Newer phishing parents and LOLBin children | OneNote → cmd, Word → rundll32 | extended parent/child lists |
-| Shell tricks | `bash <(curl …)`, `sh -c "$(wget …)"`, `curl … \| python3` | process/command substitution and interpreters |
+| Abbreviated flags | `powershell -e`, `-enco`, `-EncodedCommand:` | a regex that covers every abbreviation PowerShell accepts |
+| Dash substitution | `certutil` with an en dash or a slash in place of the hyphen, `schtasks -create` | the Sigma `windash` modifier |
+| Obfuscated ordinals | `comsvcs.dll #+0000^24`, `#-4294967272` | an ordinal regex plus the 32-bit wraparound value |
+| Alternative tooling | deleting `Win32_ShadowCopy` from PowerShell, `Clear-EventLog`, `vssadmin resize shadowstorage` | extra selections in the rules |
+| Environment variables | `schtasks /tr %TEMP%\x.exe` | `%TEMP%`, `%APPDATA%` and similar paths |
+| Localisation | `net localgroup Administradores` | stems that match localised group names |
+| Newer phishing parents and LOLBin children | OneNote starting cmd, Word starting rundll32 | longer parent and child process lists |
+| Shell tricks | `bash <(curl …)`, `sh -c "$(wget …)"`, `curl … \| python3` | process substitution, command substitution and interpreters |
 
-Every broadened rule also gained new benign look-alikes (e.g. `powershell -ep bypass -File`,
-`net localgroup administrators x /delete`, `x=$(curl …/health)`) so the fixes don't buy recall
-with false positives.
+Making a rule broader can easily create false positives, so every rule I widened also gained new benign look-alikes. Examples include `powershell -ep bypass -File`, `net localgroup administrators x /delete` and `x=$(curl …/health)`. The tests fail if any of those trigger an alert.
 
-### Known gaps (not yet covered)
+### Gaps I know about
 
-- Renamed binaries for tools without an `OriginalFileName` check (e.g. a copied `comsvcs.dll`).
-- Commands assembled at runtime (string concatenation, `Invoke-Expression` on variables, Base64
-  inside Base64): process-creation logs only show the outer command.
-- Shadow copy deletion through the VSS COM API or direct driver calls, and log clearing via the
-  Event Log API: these need API or ETW telemetry, not command lines.
-
-Full mapping: [docs/coverage.md](docs/coverage.md). To see it as a heat map, load
-[docs/attack-navigator-layer.json](docs/attack-navigator-layer.json) into
-[MITRE ATT&CK Navigator](https://mitre-attack.github.io/attack-navigator/)
-(*Open Existing Layer → Upload from local*).
+- Renamed binaries for tools that have no `OriginalFileName` check, for example a copied `comsvcs.dll`.
+- Commands that are built at runtime, such as string concatenation, `Invoke-Expression` on variables, or Base64 inside Base64. Process creation logs only show the outer command.
+- Shadow copy deletion through the VSS COM API or direct driver calls, and log clearing through the Event Log API. These need API or ETW telemetry rather than command lines.
 
 ## Repository layout
 
@@ -100,10 +80,10 @@ scripts/validate_rules.py   metadata and quality checks
 scripts/coverage.py         builds the ATT&CK coverage report and Navigator layer
 scripts/convert.py          converts rules to Splunk SPL with pySigma
 docs/                       generated coverage report
-.github/workflows/ci.yml    the pipeline
+.github/workflows/          CI and security pipelines
 ```
 
-## Run it locally
+## Running it locally
 
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
@@ -117,26 +97,17 @@ python scripts/convert.py          # write Splunk queries to build/splunk/
 
 ## Adding a rule
 
-1. Create `rules/<platform>/<category>/<name>.yml` in Sigma format. Generate an ID with
-   `python -c "import uuid; print(uuid.uuid4())"`.
-2. Create `tests/fixtures/<same-name>.yml` with at least one `match` event and one
-   realistic benign `nomatch` event. The benign case is what keeps false positives down.
-3. Run `python scripts/coverage.py`, then open a pull request. CI does the rest.
+1. Create `rules/<platform>/<category>/<name>.yml` in Sigma format. You can generate an ID with `python -c "print(__import__('uuid').uuid4())"`.
+2. Create `tests/fixtures/<same-name>.yml` with at least one `match` event and one realistic benign `nomatch` event. The benign case is what keeps false positives down, so it is worth thinking about carefully.
+3. Run `python scripts/coverage.py` and open a pull request. CI takes care of the rest.
 
 ## Design notes
 
-- **Why a custom evaluator?** pySigma converts rules to queries but doesn't execute
-  them. `sigma_eval.py` implements the parts of the Sigma spec used here (modifiers,
-  wildcards, `1 of` / `all of` conditions, case-insensitive matching), so rules can be
-  unit-tested in milliseconds without a SIEM. It has its own tests, so a bug in the
-  harness can't hide a broken rule.
-- **Field mapping.** Windows rules use the Sysmon pipeline, so the generated SPL
-  expects Sysmon EventCode 1 data. To target Windows Security event 4688 or an EDR
-  instead, change the pipeline in `scripts/convert.py`.
-- **Tuning.** Every rule documents its known false positives. Treat `experimental`
-  rules as hunting leads until you've baselined them in your own environment.
+- **Why I wrote my own evaluator.** pySigma converts rules into queries, but it does not run them. `sigma_eval.py` implements the parts of the Sigma specification that these rules use, including modifiers, wildcards, `1 of` and `all of` conditions, and case-insensitive matching. That lets me unit-test rules in milliseconds without needing a SIEM. The evaluator has its own tests as well, so a bug in the test harness cannot hide a broken rule.
+- **Field mapping.** The Windows rules use the Sysmon pipeline, so the generated SPL expects Sysmon EventCode 1 data. To target Windows Security event 4688 or an EDR instead, change the pipeline in `scripts/convert.py`.
+- **Tuning.** Every rule documents its known false positives. I would treat `experimental` rules as hunting leads until they have been baselined in your own environment.
 
-## Roadmap
+## What I plan to add
 
 - [ ] Rules for network, DNS and cloud (AWS CloudTrail) log sources
 - [ ] Elastic and Microsoft Sentinel (KQL) conversion targets
@@ -145,8 +116,7 @@ python scripts/convert.py          # write Splunk queries to build/splunk/
 
 ## Disclaimer
 
-All IP addresses in the tests come from documentation ranges (RFC 5737). Test these
-rules in your own environment before relying on them in production.
+All IP addresses in the tests come from documentation ranges (RFC 5737). Please test these rules in your own environment before relying on them in production.
 
 ## License
 
