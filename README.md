@@ -6,7 +6,7 @@
 ![ATT&CK techniques](https://img.shields.io/badge/ATT%26CK_techniques-14-red)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
-This is a small library of Sigma detection rules that I manage the same way I would manage software. Every rule is under version control, mapped to MITRE ATT&CK, tested against sample attack and benign events, and converted into Splunk queries automatically by a CI pipeline.
+I wanted to see what happens if I treat detection rules like software. This is the result: a small library of Sigma rules where every rule is under version control, mapped to MITRE ATT&CK, tested against sample attack and benign events, and converted into Splunk queries automatically by a CI pipeline.
 
 The reason for doing it this way is simple. In my experience, detections that are not tested tend to drift, break without anyone noticing, and bury analysts in false positives. Treating them like code means every change is reviewed, tested and shipped through the same pipeline.
 
